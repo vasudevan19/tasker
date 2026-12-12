@@ -1,14 +1,16 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import AddTaskButton from "../../components/Home/AddTaskButton";
 import AddTask from "./AddTask";
 import TaskList from "../../components/Home/TaskList";
 import EditTask from "./EditTask";
+import FloatingVoiceAssistant from "../../components/Home/FloatingVoiceAssistant";
 import {
   DatePickerInput,
   type DatesRangeValue,
   type DateValue,
 } from "@mantine/dates";
 import useDebounce from "../../hooks/useDebounce";
+import Threedots from "../../utils/Threedots";
 
 const Home = () => {
   const [showModal, setShowModal] = useState<boolean>(false);
@@ -19,12 +21,17 @@ const Home = () => {
   const [dateRange, setDateRange] = useState<
     DatesRangeValue<DateValue> | undefined
   >();
+  const [loading, setLoading] = useState<boolean>(false);
   const debounce = useDebounce({ value: dateRange });
   // console.log(debounce);
-  
+
+  useEffect(() => {
+    if (debounce) setLoading(true);
+  }, [debounce]);
+
   return (
     <>
-      <div className="flex justify-end me-2 md:me-5 fixed top-10 gap-5 mt-14 right-0">
+      <div className="flex justify-end items-center me-2 md:me-5 fixed top-10 gap-5 mt-8 right-0">
         <DatePickerInput
           type="range"
           clearable
@@ -32,7 +39,7 @@ const Home = () => {
           valueFormat="DD/MM/YYYY"
           value={dateRange}
           onChange={setDateRange}
-          className="border-1 border-sky-500 rounded-sm w-[210px] md:w-[230px]"
+          className="border-1 border-olive-500 rounded-sm w-[150px] md:w-[230px]"
         />
         <AddTaskButton
           setShowModal={setShowModal}
@@ -49,14 +56,20 @@ const Home = () => {
           />
         )}
       </div>
-      <div className="p-1 lg:mx-6 mt-18">
-        <TaskList
-          setShowEditModal={setShowEditModal}
-          dataChanged={dataChanged}
-          setDataChanged={setDataChanged}
-          setEditTaskId={setEditTaskId}
-          dateRange={debounce}
-        />
+      <div className="p-1 lg:mx-6 mt-8">
+        {loading ? (
+          <Threedots />
+        ) : (
+          <TaskList
+            setShowEditModal={setShowEditModal}
+            dataChanged={dataChanged}
+            setDataChanged={setDataChanged}
+            setEditTaskId={setEditTaskId}
+            dateRange={debounce}
+            setLoading={setLoading}
+
+          />
+        )}
       </div>
       {showEditModal && (
         <EditTask
@@ -65,6 +78,7 @@ const Home = () => {
           editTaskId={editTaskId}
         />
       )}
+      <FloatingVoiceAssistant setDataChanged={setDataChanged} />
     </>
   );
 };

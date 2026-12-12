@@ -11,6 +11,7 @@
         "laravel/sanctum": "^4.0",
         "laravel/tinker": "^2.9",
         "mews/purifier": "^3.4",
+        "openai-php/laravel": "^0.21.0",
         "tymon/jwt-auth": "^2.2"
     },
     "require-dev": {
@@ -64,6 +65,9 @@
         "optimize-autoloader": true,
         "preferred-install": "dist",
         "sort-packages": true,
+        "platform": {
+            "php": "8.2.99"
+        },
         "allow-plugins": {
             "pestphp/pest-plugin": true,
             "php-http/discovery": true

@@ -33,14 +33,14 @@ const UserProfile = ({ setOpenProfile, user }: UserProfileProps) => {
     }
   };
   return (
-    <div className="absolute bg-white  rounded-xs top-5 right-10 pe-6 ps-2 z-[9999]  py-3 flex flex-col gap-3 max-w-[150px]">
-      <p className="text-md font-semibold text-black">{user}</p>
+    <div className="absolute bg-olive-200  rounded-md top-8 right-9 pe-2 ps-2 z-[9999]  py-3 flex flex-col gap-3 min-w-[120px]">
+      <p className="text-sm font-semibold text-olive-800">{user}</p>
       <button
         type="button"
-        className="bg-sky-500 max-w-[80px] rounded-sm text-white py-0 px-2 cursor-pointer"
+        className="!text-sm bg-olive-500 max-w-[80px] rounded-sm text-white py-0 px-2 cursor-pointer"
         onClick={handleLogout}
       >
-        Logout
+        Sign out
       </button>
     </div>
   );

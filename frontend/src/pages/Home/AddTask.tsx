@@ -57,32 +57,32 @@ const AddTask = ({
 
   return (
     <div
-      className="fixed top-0 w-full h-full bg-black/35 flex justify-center items-center"
+      className="fixed top-0 w-full h-full bg-black/35 flex justify-center items-center animate-[overlay-fade-in_150ms_ease-out] z-50"
       onClick={() => setShowModal(false)}
     >
       <div
-        className="bg-white p-3 mx-2 rounded shadow-2xl"
+        className="bg-white p-3 mx-2 rounded shadow-2xl animate-[modal-pop-in_200ms_ease-out] z-50"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex justify-between font-semibold">
-          <p className=" text-xl">Add Task</p>
+          <p className=" text-xl text-olive-800">Add Task</p>
         </div>
-        <div className=" my-2">
+        <div className="my-2">
           <Editor
-            style={{ height: "200px", maxWidth:"700px" }}
+            style={{ height: "200px", maxWidth:"700px", borderColor: "#e8e8e3" }}
             value={text}
             onTextChange={(e) => handleTextValue(e)}
           />
         </div>
-        <div className="flex gap-3 justify-end">
+        <div className="flex gap-3 justify-end text-sm">
           <button
             onClick={() => setShowModal(false)}
-            className="cursor-pointer px-3 md:px-4 md:py-1 hover:bg-sky-400 hover:text-white border rounded border-sky-400"
+            className="cursor-pointer px-3 md:px-4 md:py-1 hover:bg-olive-400 hover:text-white border rounded border-olive-400"
           >
             Cancel
           </button>
           <button
-            className="bg-sky-500 hover:bg-sky-600 px-3 md:px-5 md:py-1 cursor-pointer rounded-sm text-white"
+            className="bg-olive-500 hover:bg-olive-600 px-3 md:px-5 md:py-1 cursor-pointer rounded-sm text-white"
             onClick={handleCreateTask}
           >
             Add

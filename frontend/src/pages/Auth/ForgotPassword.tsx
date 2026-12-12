@@ -45,7 +45,7 @@ const ForgotPassword = () => {
   }
   return (
     <div className="w-xs sm:w-sm xl:w-md px-2">
-      <p className="text-2xl md:text-3xl font-semibold text-center xl:mb-3">
+      <p className="text-2xl md:text-3xl font-semibold text-center xl:mb-3 text-olive-700">
         Reset your password
       </p>
       <p className="text-sm my-2 text-center">Enter your user account's verified email address and we will send you a password reset link.</p>
@@ -69,7 +69,7 @@ const ForgotPassword = () => {
           )}
         </div>
         <div className="flex">
-          <button className="bg-black text-white rounded-sm px-2 py-1 mt-4 flex-1 xl:p-1.5">
+          <button className="bg-olive-700 text-white rounded-sm px-2 py-1 mt-4 flex-1 xl:p-1.5">
             Send password reset email
           </button>
         </div>

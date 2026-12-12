@@ -1,7 +1,7 @@
 import type { DatesRangeValue, DateValue } from "@mantine/dates";
 import { useEffect, useState } from "react";
 
-const useDebounce = ({ value, delay = 1200 }: { value: DatesRangeValue<DateValue> | undefined ; delay?: number }) => {
+const useDebounce = ({ value, delay = 2000 }: { value: DatesRangeValue<DateValue> | undefined ; delay?: number }) => {
     const [debounceValue, setdebounceValue] = useState<DatesRangeValue<DateValue> | undefined>();
 
     useEffect(() => {

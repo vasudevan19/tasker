@@ -1,10 +1,12 @@
 import { Outlet } from "react-router-dom";
-import homeLogo from "../assets/images/bgremovedlogo.png";
-import userProfileImg from "../assets/images/profile.png";
+// import homeLogo from "../assets/images/bgremovedlogo.png";
+// import userProfileImg from "../assets/images/profile.png";
 import { useEffect, useState } from "react";
 import UserProfile from "../components/Home/UserProfile";
 import axios from "axios";
 import axiosInstance from "../assets/api/axiosInstance";
+import { setCsrfToken } from "../assets/api/csrfStore";
+import Profile from "../components/Profile";
 
 const HomePageLayout = () => {
   const [openProfile, setOpenProfile] = useState<boolean>(false);
@@ -39,24 +41,29 @@ const HomePageLayout = () => {
 
   return (
     <>
-      <div className="h-dvh bg-gray-100" onClick={() => setOpenProfile(false)}>
-        <div className="flex justify-between px-2 py-1 w-full bg-linear-to-r from-cyan-400 to-blue-400 2xl:px-7 fixed z-20">
+      <div className="bg-gray-100" onClick={() => setOpenProfile(false)}>
+        <div className="bg-gradient-to-r from-olive-500 via-olive-500 to-olive-700 flex justify-between items-center px-2 py-2 w-full 2xl:px-7 fixed z-20">
           <div className="w-24 md:w-32 ">
-            <img src={homeLogo} alt="tasker-logo" className="rounded-xl" />
+            {/* <img src={homeLogo} alt="tasker-logo" className="rounded-xl" /> */}
+            <span className="font-bold text-white text-2xl md:text-4xl">Tasker</span>
           </div>
           <div
             className="flex items-center relative"
             onClick={(e) => e.stopPropagation()}
           >
-            <img
+            {/* <img
               src={userProfileImg}
               alt="profile"
               className="w-12 rounded"
               onClick={() => setOpenProfile(true)}
-            />
-            {openProfile && (
+            /> */}
+            <div onClick={() => setOpenProfile(true)}>
+              <Profile />
+              {openProfile && (
               <UserProfile setOpenProfile={setOpenProfile} user={user} />
             )}
+            </div>
+            
           </div>
         </div>
         <div className="pt-16 z-10 ">

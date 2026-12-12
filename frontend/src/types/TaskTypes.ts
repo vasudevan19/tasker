@@ -36,7 +36,8 @@ export type TaskListProps = {
   dataChanged: boolean;
   setDataChanged: React.Dispatch<React.SetStateAction<boolean>>;
   setEditTaskId: (value: number) => void;
-  dateRange: DatesRangeValue<DateValue> | undefined
+  dateRange: DatesRangeValue<DateValue> | undefined;
+  setLoading: React.Dispatch<React.SetStateAction<boolean>>;
 };
 
 export type Task = {
@@ -67,3 +68,11 @@ export type UserProfileProps = {
 export type TaskListResponse = TaskActionResponse & { tasks: TaskGroup[] };
 
 export type TaskCompleteResponse = TaskActionResponse;
+
+export type PolishTextResponse = TaskActionResponse & { cleaned_text: string };
+
+export type AiTaskStoreResponse = TaskActionResponse;
+
+export type FloatingVoiceAssistantProps = {
+  setDataChanged: React.Dispatch<React.SetStateAction<boolean>>;
+};
