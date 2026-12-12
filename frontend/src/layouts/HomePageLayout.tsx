@@ -5,7 +5,6 @@ import { useEffect, useState } from "react";
 import UserProfile from "../components/Home/UserProfile";
 import axios from "axios";
 import axiosInstance from "../assets/api/axiosInstance";
-import { setCsrfToken } from "../assets/api/csrfStore";
 import Profile from "../components/Profile";
 
 const HomePageLayout = () => {
