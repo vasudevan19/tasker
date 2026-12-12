@@ -24,7 +24,7 @@ services:
     container_name: backend
     restart: unless-stopped
     env_file:
-      - ./backend/.env
+      - ./backend-api/.env
     ports:
       - 8000:8000
     networks:
