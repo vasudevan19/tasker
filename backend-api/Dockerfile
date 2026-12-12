@@ -45,6 +45,7 @@ RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" && { \
 
 COPY --chown=www-data:www-data --from=vendor /app/vendor /var/www/vendor
 COPY --chown=www-data:www-data . /var/www
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 RUN composer dump-autoload --classmap-authoritative --no-dev \
     && php artisan package:discover --ansi \
