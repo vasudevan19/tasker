@@ -33,19 +33,10 @@ const HomePageLayout = () => {
     }
   };
 
-  // needed on hard refresh since the in-memory CSRF token is lost on page reload
-  const initCsrfToken = async () => {
-    try {
-      const { data } = await axiosInstance.get("/csrf-cookie");
-      setCsrfToken(data.csrf_token);
-    } catch (err) {
-      console.error("Failed to init csrf token", err);
-    }
-  };
-
   useEffect(() => {
-    initCsrfToken();
-    fetchProfile();
+    (async () => {
+      await fetchProfile();
+    })();
   }, []);
 
   return (

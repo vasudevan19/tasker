@@ -6,6 +6,7 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
+
 class JwtFromCookie
 {
     /**
@@ -16,12 +17,16 @@ class JwtFromCookie
     public function handle(Request $request, Closure $next): Response
     {
         $token = $request->cookie('access_token');
-        info('token', [$token]);
+
         if ($token) {
-            $request->headers->set('Authorization', 'Bearer '.$token);
+            $request->headers->set('Authorization', 'Bearer ' . $token);
         }
-        info('jwtfromcookie');
-        info('jwtfromcookie', [$request->headers->get('Authorization')]);
-        return $next($request);
+        
+        $response = $next($request);
+
+        // 2. Retrieve all outgoing cookies attached to the response
+        $cookies = $response->headers->getCookies();
+
+        return $response;
     }
 }

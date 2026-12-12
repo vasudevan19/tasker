@@ -4,6 +4,7 @@ use App\Http\Controllers\AiTaskController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\TaskController;
 use App\Http\Middleware\JwtFromCookie;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 
@@ -13,13 +14,35 @@ Route::post('/forgot-password', [AuthController::class, 'forgotPassword'])->with
 Route::post('/reset-password', [AuthController::class, 'resetPassword'])->withoutMiddleware(Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class);
 Route::post('/refresh', [AuthController::class, 'refresh'])->withoutMiddleware(Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class);
 
-Route::get('/csrf-cookie', function () {
-    return response()->json(['csrf_token' => csrf_token()]);
+Route::get('/csrf-token', function () {
+    $token = Str::random(64);
+
+    return response()
+        ->json([
+            'csrf_token' => $token,
+        ])
+        ->cookie(
+            'tasker_csrf',
+            $token,
+            60,       // 60 minutes
+            '/',
+            null,     // domain
+            true,     // secure
+            false,    // httpOnly
+            false,    // raw
+            'None'    // sameSite
+        );
+});
+
+Route::middleware('auth:api')->get('/me', function (Request $request) {
+    return response()->json([
+        'user' => auth()->user(),
+    ]);
 });
 
 Route::group([
 
-    'middleware' => [JwtFromCookie::class, 'auth:api'],
+    'middleware' => ['auth:api'],
 
 ], function () {
     Route::post('/logout', [AuthController::class, 'logout'])->withoutMiddleware(Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class);
