@@ -1,11 +1,16 @@
 import { useEffect, useRef, useState } from "react";
-import threeDotsIcon from "../../assets/images/three-dots.png";
 import TaskActionModal from "./TaskActionModal";
 import axios from "axios";
-import type { Task, TaskCompleteResponse, TaskGroup, TaskListProps, TaskListResponse } from "../../types/TaskTypes";
+import type {
+  Task,
+  TaskCompleteResponse,
+  TaskGroup,
+  TaskListProps,
+  TaskListResponse,
+} from "../../types/TaskTypes";
 import MakeRequest from "../../types/MakeRequest";
 import { toast } from "react-toastify";
-
+import ActionIcon from "../ActionIcon";
 
 const TaskList = ({
   setShowEditModal,
@@ -13,12 +18,13 @@ const TaskList = ({
   setDataChanged,
   setEditTaskId,
   dateRange,
+  setLoading,
 }: TaskListProps) => {
   const [taskList, setTaskList] = useState<TaskGroup[]>([]);
   const modalRef = useRef<HTMLDivElement | null>(null);
   const [activeTaskId, setActiveTaskId] = useState<number | null>(null);
   const [isCompleted, setIsCompleted] = useState<Record<number, boolean>>({});
-  
+
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
       if (modalRef.current && !modalRef.current.contains(e.target as Node)) {
@@ -38,13 +44,13 @@ const TaskList = ({
     const fetchTasksObj = {
       method: "get",
       url: "/tasks",
-      params: { date_range: dateRange }
+      params: { date_range: dateRange },
     };
     try {
       const response = await MakeRequest<TaskListResponse>(fetchTasksObj);
 
       if (response?.status == 200) {
-        const {  tasks } = response?.data;
+        const { tasks } = response?.data;
         setTaskList(tasks);
         // toast.success(message);
         if (tasks.length > 0) {
@@ -58,20 +64,20 @@ const TaskList = ({
 
           setIsCompleted(completedMap);
         }
+        setLoading(false);
       }
     } catch (err) {
+      setLoading(false);
       if (axios.isAxiosError(err)) {
         console.error(err.response?.data);
         toast.error(err.response?.data);
       } else {
-        
         console.error("common error", err);
       }
     }
   };
 
   useEffect(() => {
-    
     fetchTasks();
   }, [dataChanged, dateRange]);
 
@@ -93,7 +99,8 @@ const TaskList = ({
       },
     };
     try {
-      const response = await MakeRequest<TaskCompleteResponse>(taskCompletedReq);
+      const response =
+        await MakeRequest<TaskCompleteResponse>(taskCompletedReq);
 
       if (response?.status == 200) {
         const { message } = response?.data;
@@ -113,68 +120,64 @@ const TaskList = ({
     }
   };
 
+  return (
+    <>
+      {taskList.length > 0 ? (
+        taskList.map((group) => (
+          <div key={group.date} className="mb-6">
+            <p className="bg-olive-500 inline-block text-sm text-white px-2 mb-1 rounded-md">
+              {new Date(group.date).toLocaleDateString()}
+            </p>
 
-
- 
-
- return (
-  <>
-    {taskList.length > 0 ? (
-      taskList.map((group) => (
-        <div key={group.date}>
-          <p className="text-gray-400">
-            {new Date(group.date).toLocaleDateString()}
-          </p>
-
-          {group.tasks.map((task) => (
-            <div
-              className="bg-white flex gap-2 p-2 items-center lg:h-[70px] lg:px-4 mb-3 shadow-md"
-              key={task.id}
-            >
-              <div>
-                <input
-                  type="checkbox"
-                  onChange={(e) => handleTaskCompleted(e, task.id)}
-                  checked={!!isCompleted[task.id]}
-                />
-              </div>
-
-              <div className="flex w-full justify-between">
+            <div className="flex flex-row gap-1.5 w-full flex-wrap">
+            {group.tasks.map((task) => (
                 <div
-                  className="text-sm"
-                  dangerouslySetInnerHTML={{ __html: task.task }}
-                />
-
-                <div>
-                  <img
-                    src={threeDotsIcon}
-                    alt="icon"
-                    className="min-w-[24px] max-w-[24px]"
-                    onClick={() => handleActionMenu(task.id)}
-                  />
-
-                  <div className="relative" ref={modalRef}>
-                    {activeTaskId === task.id && (
-                      <TaskActionModal
-                        setShowEditModal={setShowEditModal}
-                        setDataChanged={setDataChanged}
-                        taskId={task.id}
-                        setEditTaskId={setEditTaskId}
-                      />
-                    )}
+                  className="bg-olive-300 text-olive-950 border-olive-950 flex gap-2 p-2 h-[50px] lg:h-[70px] lg:px-4 mb-3 shadow-md shadow-olive-200 rounded-2xl w-[300px]"
+                  key={task.id}
+                >
+                  <div>
+                    <input
+                      type="checkbox"
+                      className="w-4 h-4 accent-olive-950"
+                      onChange={(e) => handleTaskCompleted(e, task.id)}
+                      checked={!!isCompleted[task.id]}
+                    />
+                  </div>
+                  <div className="flex w-full justify-between">
+                    <div
+                      className="text-sm"
+                      dangerouslySetInnerHTML={{ __html: task.task }}
+                    />
+                    <div>
+                      {/* <img
+                      src={threeDotsIcon}
+                      alt="icon"
+                      className="min-w-[24px] max-w-[24px]"
+                      onClick={() => handleActionMenu(task.id)}
+                    /> */}
+                      <ActionIcon onSelect={() => handleActionMenu(task.id)} />
+                      <div className="relative" ref={modalRef}>
+                        {activeTaskId === task.id && (
+                          <TaskActionModal
+                            setShowEditModal={setShowEditModal}
+                            setDataChanged={setDataChanged}
+                            taskId={task.id}
+                            setEditTaskId={setEditTaskId}
+                          />
+                        )}
+                      </div>
+                    </div>
                   </div>
                 </div>
-              </div>
+            ))}
             </div>
-          ))}
-        </div>
-      ))
-    ) : (
-      <p className="text-center text-gray-500 mt-5">No data found</p>
-    )}
-  </>
-);
-
+          </div>
+        ))
+      ) : (
+        <p className="text-center text-gray-500 mt-5">No data found</p>
+      )}
+    </>
+  );
 };
 
 export default TaskList;

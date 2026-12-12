@@ -61,7 +61,7 @@ const Register = () => {
 
   return (
     <div className="w-xs sm:w-sm xl:w-md px-2">
-      <p className="text-2xl md:text-3xl font-semibold text-center xl:mb-3">
+      <p className="text-2xl md:text-3xl font-semibold text-center xl:mb-3 text-olive-700">
         Sign up
       </p>
       <form onSubmit={handleSubmit}>
@@ -132,14 +132,14 @@ const Register = () => {
           )}
         </div>
         <div className="flex">
-          <button className="bg-black text-white rounded-sm px-2 py-1 mt-4 flex-1 xl:p-1.5">
+          <button className="bg-olive-700 text-white rounded-sm px-2 py-1 mt-4 flex-1 xl:p-1.5">
             Create Account
           </button>
         </div>
       </form>
       <p className="text-sm text-center mt-2">
         Already have an account?{" "}
-        <Link to="/login" className="hover:underline text-sky-600">
+        <Link to="/login" className="hover:underline text-olive-600">
           Login
         </Link>
       </p>

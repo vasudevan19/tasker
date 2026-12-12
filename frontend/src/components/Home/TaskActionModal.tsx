@@ -38,16 +38,16 @@ const TaskActionModal = ({
     }
   };
   return (
-    <div className="absolute bg-linear-to-r from-cyan-400 to-blue-400 text-white rounded-xs top-[-5px] right-4 w-[100px] max-w-[150px]">
-      <ul className="list-none my-2 mx-1">
+    <div className="absolute bg-olive-200 text-olive-500 font-semibold rounded-sm top-[-1px] right-2 text-[13px] text-center px-4 py-2">
+      <ul className="list-none">
         <li
-          className="hover:text-black hover:border-b-2"
+          className="hover:text-olive-800 hover:bg-olive-300 px-2 rounded"
           onMouseDown={handleEditClick}
         >
           Edit
         </li>
         <li
-          className="hover:text-black hover:border-b-2"
+          className="hover:text-olive-800 hover:bg-olive-300 px-2 rounded"
           onMouseDown={handleTaskdelete}
         >
           Delete

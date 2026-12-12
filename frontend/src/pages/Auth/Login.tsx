@@ -63,7 +63,7 @@ const Login = () => {
 
   return (
     <div className="w-xs sm:w-sm xl:w-md px-2">
-      <p className="text-2xl md:text-3xl font-semibold text-center xl:mb-3">
+      <p className="text-2xl md:text-3xl font-semibold text-center xl:mb-3 text-olive-700">
         Login
       </p>
       <form onSubmit={handleLoginSubmit}>
@@ -104,19 +104,19 @@ const Login = () => {
           )}
         </div>
         <div className="flex justify-end text-sm">
-          <Link to="/forgot-password" className="hover:underline text-sky-600">
+          <Link to="/forgot-password" className="hover:underline text-olive-600">
             Forgot Password?
           </Link>
         </div>
         <div className="flex">
-          <button className="bg-black text-white rounded-sm px-2 py-1 mt-4 flex-1 xl:p-1.5">
+          <button className="bg-olive-700 text-white rounded-sm px-2 py-1 mt-4 flex-1 xl:p-1.5">
             Login
           </button>
         </div>
       </form>
       <p className="text-sm text-center mt-2">
         New to Tasker?{" "}
-        <Link to="/signup" className="hover:underline text-sky-600">
+        <Link to="/signup" className="hover:underline text-olive-600">
           Create an account
         </Link>
       </p>

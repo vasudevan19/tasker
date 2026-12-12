@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AiTaskController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\TaskController;
 use App\Http\Middleware\JwtFromCookie;
@@ -32,4 +33,8 @@ Route::group([
     Route::put('/task/{id}', [TaskController::class, 'update']);
     Route::delete('/task/{id}', [TaskController::class, 'delete']);
     Route::patch('/task/status/{id}', [TaskController::class, 'updateStatus']);
+
+    //ai task routes
+    Route::post('/ai-tasks/polish-text', [AiTaskController::class, 'polishText']);
+    Route::post('/ai-tasks/store', [AiTaskController::class, 'store']);
 });
