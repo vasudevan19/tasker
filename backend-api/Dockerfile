@@ -1,83 +1,73 @@
-#Stage 1: Build the application
-FROM composer:2 AS builder
+# Stage 1: Install production PHP dependencies
+FROM composer:2 AS vendor
 
 WORKDIR /app
 
 COPY composer.json composer.lock ./
-
-RUN composer install --no-dev \
+RUN composer install \
+    --no-dev \
     --prefer-dist \
-    --optimize-autoloader \
+    --no-interaction \
+    --no-progress \
     --no-scripts \
-    --no-interaction
+    --optimize-autoloader
 
-#Stage 2: Runtime
+# Stage 2: PHP-FPM + Nginx runtime
 FROM php:8.3-fpm-alpine
 
 WORKDIR /var/www
 
 RUN apk add --no-cache \
+    nginx \
+    supervisor \
     libzip \
+    icu-libs \
+    oniguruma \
     && apk add --no-cache --virtual .build-deps \
         $PHPIZE_DEPS \
         libzip-dev \
-    && docker-php-ext-install pdo_mysql zip \
+        icu-dev \
+        oniguruma-dev \
+    && docker-php-ext-install -j"$(nproc)" \
+        pdo_mysql \
+        zip \
+        intl \
+        mbstring \
+        opcache \
     && apk del .build-deps
 
-COPY --from=builder /app/vendor ./vendor
+RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" && { \
+      echo "opcache.enable=1"; \
+      echo "opcache.validate_timestamps=0"; \
+      echo "opcache.memory_consumption=128"; \
+      echo "opcache.max_accelerated_files=10000"; \
+    } > "$PHP_INI_DIR/conf.d/opcache.ini"
 
-COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+COPY --chown=www-data:www-data --from=vendor /app/vendor /var/www/vendor
+COPY --chown=www-data:www-data . /var/www
 
-COPY . /var/www
+RUN composer dump-autoload --classmap-authoritative --no-dev \
+    && php artisan package:discover --ansi \
+    && mkdir -p /run/nginx /var/log/supervisor storage/framework/{cache/data,sessions,testing,views} storage/logs bootstrap/cache \
+    && chown -R www-data:www-data /var/www/storage /var/www/bootstrap/cache \
+    && chmod -R 775 /var/www/storage /var/www/bootstrap/cache
 
-RUN composer dump-autoload --optimize --no-dev && \
-    php artisan package:discover --ansi \
-    && php artisan config:clear
+COPY nginx.conf /etc/nginx/http.d/default.conf
+
+RUN { \
+      echo "[supervisord]"; \
+      echo "nodaemon=true"; \
+      echo "user=root"; \
+      echo "[program:php-fpm]"; \
+      echo "command=/usr/local/sbin/php-fpm -F"; \
+      echo "autostart=true"; \
+      echo "autorestart=true"; \
+      echo "[program:nginx]"; \
+      echo "command=/usr/sbin/nginx -g 'daemon off;'"; \
+      echo "autostart=true"; \
+      echo "autorestart=true"; \
+    } > /etc/supervisord.conf
 
 EXPOSE 8000
 
-CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000"]
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-# FROM php:8.3-fpm as builder
-
-# # Install system dependencies
-# RUN apt-get update && apt-get install -y \
-#     git unzip curl libzip-dev \
-#     && docker-php-ext-install pdo pdo_mysql zip
-
-# # Install Composer
-# COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
-
-# WORKDIR /var/www
-
-# # COPY composer.json
-# COPY composer.json composer.lock ./
-
-# RUN composer install --no-dev --optimize-autoloader --no-scripts --no-interaction
-
-# # Copy the rest of the application code
-# COPY . /var/www
-
-# # Expose port for the application
-# EXPOSE 8000
-
-# RUN composer dump-autoload --optimize --no-dev
-
-# # Command to run the application
-# CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000"]
+CMD ["/usr/bin/supervisord", "-c", "/etc/supervisord.conf"]
