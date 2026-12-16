@@ -1,4 +1,4 @@
-import { Outlet } from "react-router-dom";
+import { Navigate, Outlet } from "react-router-dom";
 // import homeLogo from "../assets/images/bgremovedlogo.png";
 // import userProfileImg from "../assets/images/profile.png";
 import { useEffect, useState } from "react";
@@ -6,37 +6,52 @@ import UserProfile from "../components/Home/UserProfile";
 import axios from "axios";
 import axiosInstance from "../assets/api/axiosInstance";
 import Profile from "../components/Profile";
+import Threedots from "../utils/Threedots";
 
 const HomePageLayout = () => {
   const [openProfile, setOpenProfile] = useState<boolean>(false);
   const [user, setUser] = useState<string>("");
-
-  const fetchProfile = async () => {
-    try {
-      const response = await axiosInstance({
-        method: "get",
-        url: `/user`,
-      });
-
-      if (response.status == 200) {
-        const { message, user } = response.data;
-        console.log(message);
-        setUser(user.name);
-      }
-    } catch (err) {
-      if (axios.isAxiosError(err)) {
-        console.error(err.response?.data);
-      } else {
-        console.error("common error", err);
-      }
-    }
-  };
+  const [authStatus, setAuthStatus] = useState<
+    "checking" | "authenticated" | "unauthenticated" | "error"
+  >("checking");
 
   useEffect(() => {
-    (async () => {
-      await fetchProfile();
-    })();
+    const checkSession = async () => {
+      try {
+        const response = await axiosInstance.get<{ user: { name: string } }>(
+          "/me",
+        );
+        setUser(response.data.user.name);
+        setAuthStatus("authenticated");
+      } catch (err) {
+        if (axios.isAxiosError(err) && err.response?.status === 401) {
+          setAuthStatus("unauthenticated");
+          return;
+        }
+
+        console.error("Could not verify the current session", err);
+        setAuthStatus("error");
+      }
+    };
+
+    void checkSession();
   }, []);
+
+  if (authStatus === "checking") {
+    return <Threedots />;
+  }
+
+  if (authStatus === "unauthenticated") {
+    return <Navigate to="/login" replace />;
+  }
+
+  if (authStatus === "error") {
+    return (
+      <p role="alert" className="p-4 text-center">
+        Unable to verify your session. Please reload and try again.
+      </p>
+    );
+  }
 
   return (
     <>
