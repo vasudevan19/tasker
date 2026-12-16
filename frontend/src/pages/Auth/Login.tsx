@@ -106,7 +106,7 @@ const Login = () => {
         </div>
         <div className="flex">
           <button className="bg-olive-700 text-white rounded-sm px-2 py-1 mt-4 flex-1 xl:p-1.5">
-            Login
+            Sign in
           </button>
         </div>
       </form>
