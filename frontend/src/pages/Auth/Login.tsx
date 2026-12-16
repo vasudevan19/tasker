@@ -44,8 +44,8 @@ const Login = () => {
       }
     } catch (err) {
       if (axios.isAxiosError(err)) {
-        if (err.response?.status === 422) {
-          const { email, password } = err.response?.data?.errors;
+        if (err.response && err.response.status === 422) {
+          const { email, password } = err.response.data.errors;
           setError({ email: email, password: password });
         }
         toast.error(err.response?.data?.message);

@@ -23,7 +23,7 @@ const AddTask = ({
     try {
       const response = await MakeRequest<AddTaskResponse>(addTaskReq);
 
-      if (response?.status == 201) {
+      if (response.status == 201) {
         // console.log(response?.data?.message);
         toast.success(response.data.message);
         setDataChanged((prev) => !prev);
@@ -32,12 +32,12 @@ const AddTask = ({
       }
     } catch (err) {
       if (axios.isAxiosError(err)) {
-        console.error(err.response?.data);
-        if (err.response?.status === 422) {
-          const {task} =
-            err.response?.data?.errors;
+        if (err.response) {
+          console.error(err.response.data);
+          if (err.response.status === 422) {
+            const { task } = err.response.data.errors;
             toast.error(task);
-          
+          }
         }
       } else {
         toast.error("An error occured")

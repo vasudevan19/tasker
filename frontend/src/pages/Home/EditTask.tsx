@@ -13,31 +13,37 @@ const EditTask = ({
   const [updateTask, setUpdateTask] = useState<string>("");
   const TEXT_MAX_LIMIT = 350;
 
-  const fetchSingleTask = async () => {
-    const EditTaskReq = {
-      url: `/task/${editTaskId}`,
-      method: "get",
-    };
-    try {
-      const response = await MakeRequest<FetchTaskResponse>(EditTaskReq);
-
-      if (response?.status == 200) {
-        const { message, task } = response?.data;
-        setUpdateTask(task.task);
-        console.log(message);
-        // toast.success(message);
-      }
-    } catch (err) {
-      if (axios.isAxiosError(err)) {
-        toast.error(err.response?.data);
-      } else {
-        console.error("common error", err);
-      }
-    }
-  };
-
   useEffect(() => {
-    fetchSingleTask();
+    let cancelled = false;
+
+    const fetchSingleTask = async () => {
+      try {
+        const response = await MakeRequest<FetchTaskResponse>({
+          url: `/task/${editTaskId}`,
+          method: "get",
+        });
+
+        if (!cancelled && response.status == 200) {
+          setUpdateTask(response.data.task.task);
+        }
+      } catch (err) {
+        if (cancelled) return;
+
+        if (axios.isAxiosError(err) && err.response) {
+          toast.error(err.response.data);
+        } else {
+          console.error("common error", err);
+        }
+      }
+    };
+
+    if (editTaskId !== null) {
+      void fetchSingleTask();
+    }
+
+    return () => {
+      cancelled = true;
+    };
   }, [editTaskId]);
 
   const updateTaskFunc = async (text: string) => {
@@ -51,7 +57,7 @@ const EditTask = ({
     try {
       const response = await MakeRequest<UpdateTaskResponse>(updateTaskReq);
 
-      if (response?.status == 200) {
+      if (response.status == 200) {
         const { message } = response.data;
         toast.success(message);
         setDataChanged(true);
@@ -59,11 +65,9 @@ const EditTask = ({
       }
     } catch (err) {
       if (axios.isAxiosError(err)) {
-       if (err.response?.status === 422) {
-          const {task} =
-            err.response?.data?.errors;
-            toast.error(task);
-          
+        if (err.response && err.response.status === 422) {
+          const { task } = err.response.data.errors;
+          toast.error(task);
         }
       } else {
         toast.error("An error occured");

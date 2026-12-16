@@ -18,8 +18,8 @@ const HomePageLayout = () => {
         url: `/user`,
       });
 
-      if (response?.status == 200) {
-        const { message, user } = response?.data;
+      if (response.status == 200) {
+        const { message, user } = response.data;
         console.log(message);
         setUser(user.name);
       }
