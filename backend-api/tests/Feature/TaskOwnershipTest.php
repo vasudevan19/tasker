@@ -83,7 +83,7 @@ class TaskOwnershipTest extends TestCase
     {
         $token = 'task-ownership-test-csrf-token';
 
-        return $this->withCookie('tasker_csrf', $token)
+        return $this->withUnencryptedCookie('tasker_csrf', $token)
             ->withHeader('X-CSRF-TOKEN', $token);
     }
 }
