@@ -16,6 +16,7 @@ class TaskOwnershipTest extends TestCase
         $user = User::factory()->create();
 
         $this->actingAs($user, 'api')
+            ->withCsrfToken()
             ->postJson('/api/tasks', ['task' => 'My new task'])
             ->assertCreated();
 
@@ -63,14 +64,26 @@ class TaskOwnershipTest extends TestCase
         $this->actingAs($user, 'api');
 
         $this->getJson("/api/task/{$task->id}")->assertNotFound();
-        $this->putJson("/api/task/{$task->id}", ['task' => 'Changed task'])->assertNotFound();
-        $this->deleteJson("/api/task/{$task->id}")->assertNotFound();
-        $this->patchJson("/api/task/status/{$task->id}", ['is_completed' => true])->assertNotFound();
+        $this->withCsrfToken()
+            ->putJson("/api/task/{$task->id}", ['task' => 'Changed task'])
+            ->assertNotFound();
+        $this->withCsrfToken()->deleteJson("/api/task/{$task->id}")->assertNotFound();
+        $this->withCsrfToken()
+            ->patchJson("/api/task/status/{$task->id}", ['is_completed' => true])
+            ->assertNotFound();
 
         $this->assertDatabaseHas('tasks', [
             'id' => $task->id,
             'task' => 'Private task',
             'is_completed' => false,
         ]);
+    }
+
+    private function withCsrfToken(): static
+    {
+        $token = 'task-ownership-test-csrf-token';
+
+        return $this->withCookie('tasker_csrf', $token)
+            ->withHeader('X-CSRF-TOKEN', $token);
     }
 }
