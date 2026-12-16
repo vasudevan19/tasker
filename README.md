@@ -1,42 +1,60 @@
 # Tasker
 
-A simple full-stack task management application for creating, organizing, and tracking daily tasks.
+A full-stack task management application for creating, organizing, and tracking daily tasks.
 
-The project is built with a React frontend and Laravel backend, with a focus on clean API communication, authentication, and basic task management workflows.
+The project uses a React frontend and Laravel API, with JWT authentication, user-specific task access, AI-assisted voice entry, Docker-based deployment, and automated CI/CD.
 
 ## Features
 
-* Create and manage tasks
-* Mark tasks as completed
-* Filter tasks by date
-* User authentication
-* RESTful API
-* Responsive interface
-* Secure authentication using JWT stored in HTTP-only cookies
+* Create, edit, and delete tasks
+* Add formatted task text with the rich text editor
+* Mark tasks as completed or incomplete
+* Group and filter tasks by date range
+* AI voice assistant for speech-to-task creation
+* Automatic transcript cleanup using an OpenAI-compatible chat model
+* User registration, login, logout, and JWT token refresh
+* Forgot-password and reset-password workflows
+* User-specific task ownership: users can only access their own tasks
+* HTTP-only, secure JWT cookies and CSRF protection
+* Responsive React interface
+* RESTful Laravel API
+* Docker Compose support for development and production
+* GitHub Actions CI for frontend and backend, plus SSH deployment
 
 ## Tech Stack
 
 **Frontend**
 
-* React
+* React 19
 * TypeScript
 * Tailwind CSS
+* Mantine Dates
+* PrimeReact Editor
 * Axios
+* Web Speech API
 
 **Backend**
 
-* Laravel
+* Laravel 11
 * PHP
-* REST API
+* JWT Auth
+* OpenAI Laravel integration
+* HTML Purifier
 
 **Database**
 
-* MySQL
+* MySQL 8.4
 
 **Authentication**
 
 * JWT
 * HTTP-only cookies
+
+**Deployment**
+
+* Docker and Docker Compose
+* Caddy
+* GitHub Actions
 
 ---
 
@@ -44,8 +62,12 @@ The project is built with a React frontend and Laravel backend, with a focus on 
 
 ```text
 tasker/
-├── backend-api/    # Laravel REST API
+├── backend-api/    # Laravel REST API and automated tests
 ├── frontend/       # React + TypeScript frontend
+├── compose.yaml    # Local Docker Compose services
+├── compose.prod.yaml  # Production Docker Compose services
+├── Caddyfile       # Production reverse proxy configuration
+├── .github/workflows/ # CI and deployment workflow
 └── README.md
 ```
 ---
@@ -75,7 +97,7 @@ cd tasker
 Navigate to the Laravel application:
 
 ```bash
-cd backend
+cd backend-api
 ```
 
 Install PHP dependencies:
@@ -113,6 +135,9 @@ Run the migrations:
 ```bash
 php artisan migrate
 ```
+
+Alternatively, copy `backend-api/.env.example` and configure `OPENAI_API_KEY` if you plan to use the AI voice assistant.
+
 ### 4. Start the Backend
 
 ```bash
@@ -165,6 +190,24 @@ http://localhost:5173
 
 ---
 
+## Docker Setup
+
+For a containerized development environment, configure `.env` files for the root, backend, and frontend, then run:
+
+```bash
+docker compose up --build
+```
+
+The development Compose stack starts:
+
+* React frontend on port `3000`
+* Laravel backend on port `8000`
+* MySQL 8.4 on port `3306`
+
+The production Compose stack adds Caddy for HTTPS and API routing.
+
+---
+
 ## API
 
 The Laravel application provides RESTful APIs for:
@@ -174,6 +217,9 @@ The Laravel application provides RESTful APIs for:
 * Task creation and management
 * Task completion
 * Date-based task filtering
+* Forgot-password and password-reset operations
+* AI transcript polishing
+* AI-assisted task creation
 
 The frontend communicates with these APIs using Axios.
 
@@ -181,9 +227,26 @@ The frontend communicates with these APIs using Axios.
 
 ## Authentication
 
-Tasker uses JWT-based authentication.
+Tasker uses JWT-based authentication with access and refresh flows.
 
 The authentication token is stored using **HTTP-only cookies** to prevent direct access to the token from client-side JavaScript.
+
+CSRF protection is applied to state-changing browser requests, and authenticated task operations are restricted to the current user's tasks.
+
+---
+
+## AI Voice Assistant
+
+The floating voice assistant is available on the task dashboard in browsers that support the Web Speech API, such as Chrome and Edge.
+
+It can:
+
+1. Capture spoken text
+2. Polish and clean the transcript through the Laravel OpenAI integration
+3. Let the user review or edit the text
+4. Create the resulting task directly
+
+The browser's speech-recognition support is required; the backend also requires a configured OpenAI API key.
 
 ---
 
@@ -212,8 +275,6 @@ Some areas I plan to explore as the project evolves:
 * Automated testing
 * Redis caching
 * Background jobs
-* CI/CD
-* Docker
 * Improved API documentation
 * Better observability and logging
 
