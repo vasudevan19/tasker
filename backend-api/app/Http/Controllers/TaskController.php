@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Task;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -16,8 +15,8 @@ class TaskController extends Controller
     public function index(Request $request)
     {
         $dateRange = $request->date_range ?? [];
-        $query = Task::query();
-        $query->select('id', 'task', 'is_completed', 'created_by', 'created_at');
+        $query = Auth::user()->tasks()
+            ->select('id', 'task', 'is_completed', 'created_by', 'created_at');
         
         if(!empty($dateRange)){
             if(count($dateRange) > 1){
@@ -55,10 +54,9 @@ class TaskController extends Controller
 
         $taskPayload = [
             'task' => Purifier::clean($validated['task']),
-            'created_by' => $authUser->id
         ];
 
-        Task::create($taskPayload);
+        $authUser->tasks()->create($taskPayload);
 
         return response()->json([
             'status' => 'success',
@@ -68,7 +66,9 @@ class TaskController extends Controller
 
     public function show($id)
     {
-        $task = Task::select('id', 'task')->where('id', $id)->first();
+        $task = Auth::user()->tasks()
+            ->select('id', 'task')
+            ->findOrFail($id);
 
         return response()->json([
             'status' => 'success',
@@ -89,7 +89,8 @@ class TaskController extends Controller
             'updated_by' => $authUser->id
         ];
 
-        Task::where('id', $id)->update($taskPayload);
+        $task = $authUser->tasks()->findOrFail($id);
+        $task->update($taskPayload);
 
         return response()->json([
             'status' => 'success',
@@ -99,7 +100,8 @@ class TaskController extends Controller
 
     public function delete($id)
     {
-        $task = Task::where('id', $id)->delete();
+        $task = Auth::user()->tasks()->findOrFail($id);
+        $task->delete();
 
         return response()->json([
             'status' => 'success',
@@ -118,7 +120,7 @@ class TaskController extends Controller
             'is_completed' => $validated['is_completed'],
             'updated_by' => $authUser->id,
         ];
-        $task = Task::findOrFail($id);
+        $task = $authUser->tasks()->findOrFail($id);
         $task->update($taskPayload);
 
         return response()->json([
