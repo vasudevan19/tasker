@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import TaskActionModal from "./TaskActionModal";
 import axios from "axios";
 import type {
-  Task,
   TaskCompleteResponse,
   TaskGroup,
   TaskListProps,
@@ -40,46 +39,48 @@ const TaskList = ({
     };
   }, [activeTaskId]);
 
-  const fetchTasks = async () => {
-    const fetchTasksObj = {
-      method: "get",
-      url: "/tasks",
-      params: { date_range: dateRange },
-    };
-    try {
-      const response = await MakeRequest<TaskListResponse>(fetchTasksObj);
-
-      if (response?.status == 200) {
-        const { tasks } = response?.data;
-        setTaskList(tasks);
-        // toast.success(message);
-        if (tasks.length > 0) {
-          const completedMap: Record<number, boolean> = {};
-
-          tasks.forEach((group: TaskGroup) => {
-            group.tasks.forEach((task: Task) => {
-              completedMap[task.id] = task.is_completed;
-            });
-          });
-
-          setIsCompleted(completedMap);
-        }
-        setLoading(false);
-      }
-    } catch (err) {
-      setLoading(false);
-      if (axios.isAxiosError(err)) {
-        console.error(err.response?.data);
-        toast.error(err.response?.data);
-      } else {
-        console.error("common error", err);
-      }
-    }
-  };
-
   useEffect(() => {
-    fetchTasks();
-  }, [dataChanged, dateRange]);
+    let cancelled = false;
+
+    const loadTasks = async () => {
+      try {
+        const response = await MakeRequest<TaskListResponse>({
+          method: "get",
+          url: `/tasks?date_range=${encodeURIComponent(dateRange?.join(",") ?? "")}`,
+        });
+
+        if (cancelled || response.status !== 200) return;
+
+        const { tasks } = response.data;
+        setTaskList(tasks);
+
+        const completedMap: Record<number, boolean> = {};
+        tasks.forEach((group) => {
+          group.tasks.forEach((task) => {
+            completedMap[task.id] = task.is_completed;
+          });
+        });
+        setIsCompleted(completedMap);
+      } catch (err) {
+        if (cancelled) return;
+
+        if (axios.isAxiosError(err)) {
+          console.error(err.response?.data);
+          toast.error(err.response?.data);
+        } else {
+          console.error("common error", err);
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+
+    void loadTasks();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [dataChanged, dateRange, setLoading]);
 
   const handleActionMenu = (id: number) => {
     setActiveTaskId(activeTaskId === id ? null : id);
@@ -102,18 +103,20 @@ const TaskList = ({
       const response =
         await MakeRequest<TaskCompleteResponse>(taskCompletedReq);
 
-      if (response?.status == 200) {
-        const { message } = response?.data;
+      if (response && response.status === 200) {
+        const { message } = response.data;
         toast.success(message);
         setDataChanged((prev) => !prev);
       }
     } catch (err) {
       if (axios.isAxiosError(err)) {
-        if (err.status == 422) {
-          const { is_completed } = err.response?.data?.errors;
-          toast.error(is_completed);
+        if (err.response) {
+          const completedError = err.response.data.errors?.is_completed;
+          if (err.response.status === 422 && completedError) {
+            toast.error(completedError);
+          }
+          toast.error(err.response.data);
         }
-        toast.error(err.response?.data);
       } else {
         console.error("common error", err);
       }

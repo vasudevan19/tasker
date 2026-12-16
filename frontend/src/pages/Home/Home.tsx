@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import AddTaskButton from "../../components/Home/AddTaskButton";
 import AddTask from "./AddTask";
 import TaskList from "../../components/Home/TaskList";
@@ -25,9 +25,10 @@ const Home = () => {
   const debounce = useDebounce({ value: dateRange });
   // console.log(debounce);
 
-  useEffect(() => {
-    if (debounce) setLoading(true);
-  }, [debounce]);
+  const handleDateRangeChange = (value: DatesRangeValue<DateValue>) => {
+    setDateRange(value);
+    setLoading(true);
+  };
 
   return (
     <>
@@ -38,7 +39,7 @@ const Home = () => {
           placeholder="Select Filter Range"
           valueFormat="DD/MM/YYYY"
           value={dateRange}
-          onChange={setDateRange}
+          onChange={handleDateRangeChange}
           className="border-1 border-olive-500 rounded-sm w-[150px] md:w-[230px]"
         />
         <AddTaskButton

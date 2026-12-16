@@ -49,23 +49,25 @@ const ResetPassword = () => {
         await MakeRequest<ResetPasswordResponse>(resetRequestObj);
 
       if (response.status == 200) {
-        toast.success(response.data?.message);
+        toast.success(response.data.message);
         navigate("/login");
       }
     } catch (err) {
       if (axios.isAxiosError(err)) {
-        if (err.response?.status === 422) {
-          const { password, password_confirmation, email, token} =
-            err.response?.data?.errors;
+        if (err.response && err.response.status === 422) {
+          const { password, password_confirmation, email, token } =
+            err.response.data.errors;
           setFormError({
             password: password,
             password_confirmation: password_confirmation,
           });
           if (email || token) {
-            toast.error(err.response?.data?.errors);
+            toast.error(err.response.data.errors);
           }
         }
-        toast.error(err.response?.data?.message);
+        if (err.response) {
+          toast.error(err.response.data.message);
+        }
       } else {
         console.error(err);
       }

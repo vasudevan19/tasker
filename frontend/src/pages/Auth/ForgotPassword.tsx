@@ -29,9 +29,9 @@ const ForgotPassword = () => {
       }
     } catch (err) {
       if (axios.isAxiosError(err)) {
-        if (err.response?.status === 422) {
-          const {email} =
-            err.response?.data?.errors;
+        if (err.response && err.response.status === 422) {
+          const { email } =
+            err.response.data.errors;
           setError({ email: email });
           // if (email) {
           //   toast.error(err.response?.data?.errors);
