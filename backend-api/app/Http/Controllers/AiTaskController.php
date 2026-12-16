@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Task;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
@@ -56,9 +55,8 @@ class AiTaskController extends Controller
             'text' => 'required|string',
         ])->validate();
 
-        Task::create([
+        $authUser->tasks()->create([
             'task' => Purifier::clean($validated['text']),
-            'created_by' => $authUser->id,
         ]);
 
         return response()->json([
